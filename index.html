@@ -11,7 +11,9 @@
 <div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="dialog"><button class="close" onclick="closeModal()">×</button><div id="detail"></div></div></div>
 <script>
 let tmdbItems = [];
+let current = 'all';
 const tmdbImg = p => p ? 'https://image.tmdb.org/t/p/w500'+p : '';
+const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 function filtered(){
  const q=document.querySelector('#search').value.trim().toLowerCase();
  return tmdbItems.filter(x=>(current==='all'||x.type===current)&&String(x.title||'').toLowerCase().includes(q));
@@ -27,11 +29,23 @@ function detail(i){
  document.querySelector('#detail').innerHTML='<div class="eyebrow">SHIYING · DETAILS</div><h2>'+esc(x.title)+'</h2><p>'+esc(x.year||'')+' · '+(x.type==='movie'?'电影':'剧集')+' · ★ '+(x.rating||'暂无评分')+'</p><p>'+esc(x.overview||'暂无简介')+'</p><p class="hint">影视资料与海报来自 TMDB。本网站不托管影片文件。</p>';
  document.querySelector('#modal').classList.add('show');
 }
+function closeModal(){document.querySelector('#modal').classList.remove('show');}
+function showAbout(){
+ document.querySelector('#detail').innerHTML='<div class="eyebrow">ABOUT SHIYING</div><h2>关于拾影</h2><p>拾影是免费影视资料发现页，不托管或提供未经授权的影视文件。播放请前往版权方或官方平台。</p><p class="hint">影视资料与海报来自 TMDB。本产品未获 TMDB 认可或认证。</p>';
+ document.querySelector('#modal').classList.add('show');
+}
+document.querySelector('#search').addEventListener('input',render);
+document.querySelectorAll('#filters .chip').forEach(btn=>btn.addEventListener('click',()=>{
+ current=btn.dataset.type;
+ document.querySelectorAll('#filters .chip').forEach(x=>x.classList.toggle('active',x===btn));
+ render();
+}));
 fetch('./data.json?updated='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(json=>{
  tmdbItems=Array.isArray(json.items)?json.items:[];
  render();
  if(!tmdbItems.length) document.querySelector('#status').textContent='暂时没有影视资料，请稍后刷新。';
 }).catch(err=>{console.error('Catalog load failed:',err);document.querySelector('#status').textContent='影视资料加载失败，请检查网络后刷新。';});
+if('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('Service worker:',err)));
 </script>
 
 </body></html>
