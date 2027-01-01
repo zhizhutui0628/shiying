@@ -48,7 +48,7 @@ nav a{color:#e5e5e5}nav a:hover{color:#fff}
 <header><div class="bar"><div class="brand">拾<span>影</span></div><nav><a href="#discover">发现</a><a href="#popular">热门</a><a href="#about">关于</a></nav><input id="search" class="search" placeholder="搜索片名…" aria-label="搜索片名"></div></header>
 <main class="wrap"><section class="hero"><div><div class="eyebrow">SHIYING · CINEMA DISCOVERY</div><h1>让好故事，<br>值得被看见。</h1><p>在这里发现电影、剧集与影像灵感。简洁一点，沉浸一点。</p><div class="actions"><button class="btn" onclick="document.querySelector('#popular').scrollIntoView({behavior:'smooth'})">开始探索</button><button class="btn ghost" onclick="showAbout()">网站说明</button></div></div></section>
 <section class="section" id="discover"><div class="section-head"><h2>发现好片</h2><span class="hint" id="count">精选内容</span></div><div class="chips" id="filters"><button class="chip active" data-type="all">全部</button><button class="chip" data-type="movie">电影</button><button class="chip" data-type="tv">剧集</button></div><div class="grid" id="items"></div><div class="status" id="status">正在加载内容…</div></section>
-<section class="section" id="popular"><div class="section-head"><h2>拾影片单</h2><span class="hint">持续发现，慢慢收藏</span></div><p class="hint">接入影视资料服务后，这里将显示热门电影与剧集。</p></section>
+<section class="section" id="popular"><div class="section-head"><h2>免费正版老电影</h2><span class="hint">公版影片 · 点开直接播放</span></div><div class="grid" id="freeFilms"></div><p class="hint">片源来自 Internet Archive 公版收藏，免费合法播放；多为英文原声无中文字幕。</p></section>
 <footer class="footer" id="about">拾影是免费影视资料发现页，不托管或提供未经授权的影视文件。播放请前往版权方或官方平台。<br>影视资料与海报服务计划使用 TMDB API；本产品未获 TMDB 认可或认证。<br>This product uses the TMDB API but is not endorsed or certified by TMDB.</footer></main>
 <div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="dialog"><button class="close" onclick="closeModal()">×</button><div id="detail"></div></div></div>
 
@@ -180,6 +180,17 @@ fetch('./data.json?updated='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)th
  render();
  if(!tmdbItems.length) document.querySelector('#status').textContent='暂时没有影视资料，请稍后刷新。';
 }).catch(err=>{console.error('Catalog load failed:',err);document.querySelector('#status').textContent='影视资料加载失败，请检查网络后刷新。';});
+
+const freeFilms=[["女友礼拜五", "His Girl Friday", "1940", "https://archive.org/download/his_girl_friday/his_girl_friday_512kb.mp4"], ["猛鬼屋", "House on Haunted Hill", "1959", "https://archive.org/download/house_on_haunted_hill_ipod/house_on_haunted_hill_512kb.mp4"], ["森林王子", "Jungle Book", "1942", "https://archive.org/download/JungleBook/Jungle_Book_512kb.mp4"], ["福尔摩斯：化妆杀人", "Dressed to Kill", "1946", "https://archive.org/download/dressed_to_kill/dressed_to_kill_512kb.mp4"], ["突然", "Suddenly", "1954", "https://archive.org/download/suddenly/suddenly_512kb.mp4"], ["陌生人", "The Stranger", "1946", "https://archive.org/download/TheStranger_0/The_Stranger_512kb.mp4"], ["麦克林托克", "McLintock!", "1963", "https://archive.org/download/mclintok_widescreen/McLintock_512kb.mp4"], ["歌剧魅影", "The Phantom of the Opera", "1925", "https://archive.org/download/ThePhantomoftheOpera/Phantom_of_the_Opera_512kb.mp4"], ["灵魂嘉年华", "Carnival of Souls", "1962", "https://archive.org/download/carnival_of_souls/carnival_of_souls_512kb.mp4"], ["锡塔唱布鲁斯", "Sita Sings the Blues", "2008", "https://archive.org/download/Sita_Sings_the_Blues/Sita_Sings_the_Blues_small.mp4"]];
+function renderFree(){
+ document.querySelector('#freeFilms').innerHTML=freeFilms.map((f,i)=>'<article class="movie" onclick="playFree('+i+')"><div class="poster"><div class="fallback">▶</div></div><h3>'+esc(f[0])+'</h3><small>'+esc(f[2])+' · '+esc(f[1])+'</small></article>').join('');
+}
+function playFree(i){
+ const f=freeFilms[i];if(!f)return;
+ document.querySelector('#detail').innerHTML='<div class="eyebrow">FREE · PUBLIC DOMAIN</div><h2>'+esc(f[0])+'</h2><p>'+esc(f[2])+' · '+esc(f[1])+'</p><video controls playsinline autoplay style="width:100%;max-height:60vh;background:#000;border-radius:10px" src="'+esc(f[3])+'"></video><p class="hint">公版影片，来自 Internet Archive，免费合法播放。加载慢时稍等片刻。</p>';
+ document.querySelector('#modal').classList.add('show');
+}
+renderFree();
 if('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('Service worker:',err)));
 </script>
 
