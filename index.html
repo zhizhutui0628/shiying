@@ -10,15 +10,6 @@
 <footer class="footer" id="about">拾影是免费影视资料发现页，不托管或提供未经授权的影视文件。播放请前往版权方或官方平台。<br>影视资料与海报服务计划使用 TMDB API；本产品未获 TMDB 认可或认证。<br>This product uses the TMDB API but is not endorsed or certified by TMDB.</footer></main>
 <div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="dialog"><button class="close" onclick="closeModal()">×</button><div id="detail"></div></div></div>
 <script>
-const data=[{title:"星际穿越",year:"2014",type:"movie",overview:"一段穿越宇宙、关于爱与时间的旅程。"},{title:"千与千寻",year:"2001",type:"movie",overview:"少女误入神灵世界，在奇妙旅途中寻找回家的路。"},{title:"流浪地球",year:"2019",type:"movie",overview:"人类带着地球驶向遥远的星际家园。"},{title:"人生切割术",year:"2022",type:"tv",overview:"一场关于记忆、身份与工作的悬疑故事。"},{title:"漫长的季节",year:"2023",type:"tv",overview:"跨越岁月的悬疑故事，回望普通人的命运。"},{title:"请回答1988",year:"2015",type:"tv",overview:"邻里、亲情与青春记忆。"}];let current="all";
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function filtered(){return data.filter(x=>(current==='all'||x.type===current)&&x.title.toLowerCase().includes(document.querySelector('#search').value.trim().toLowerCase()))}
-function render(){const list=filtered();document.querySelector('#items').innerHTML=list.map((x,i)=>'<article class="movie" onclick="detail('+i+')"><div class="poster"><div class="fallback">✦</div></div><h3>'+esc(x.title)+'</h3><small>'+x.year+' · '+(x.type==='movie'?'电影':'剧集')+'</small></article>').join('');document.querySelector('#status').textContent=list.length?'':'没有找到相关内容';document.querySelector('#count').textContent=list.length+' 部内容'}
-function detail(i){const x=filtered()[i];if(!x)return;document.querySelector('#detail').innerHTML='<div class="eyebrow">SHIYING · DETAILS</div><h2>'+esc(x.title)+'</h2><p>'+x.year+' · '+(x.type==='movie'?'电影':'剧集')+'</p><p>'+esc(x.overview)+'</p><p class="hint">当前为演示片单。此页面不提供影片文件或未经授权的播放地址。</p>';document.querySelector('#modal').classList.add('show')}
-function closeModal(){document.querySelector('#modal').classList.remove('show')}function showAbout(){document.querySelector('#about').scrollIntoView({behavior:'smooth'})}
-document.querySelector('#search').addEventListener('input',render);document.querySelector('#filters').addEventListener('click',e=>{if(!e.target.dataset.type)return;current=e.target.dataset.type;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('active',x===e.target));render()});render();if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-</script>
-<script>
 let tmdbItems = [];
 const tmdbImg = p => p ? 'https://image.tmdb.org/t/p/w500'+p : '';
 function filtered(){
@@ -36,10 +27,11 @@ function detail(i){
  document.querySelector('#detail').innerHTML='<div class="eyebrow">SHIYING · DETAILS</div><h2>'+esc(x.title)+'</h2><p>'+esc(x.year||'')+' · '+(x.type==='movie'?'电影':'剧集')+' · ★ '+(x.rating||'暂无评分')+'</p><p>'+esc(x.overview||'暂无简介')+'</p><p class="hint">影视资料与海报来自 TMDB。本网站不托管影片文件。</p>';
  document.querySelector('#modal').classList.add('show');
 }
-fetch('./data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('尚未生成影视资料');return r.json()}).then(json=>{
+fetch('./data.json?updated='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(json=>{
  tmdbItems=Array.isArray(json.items)?json.items:[];
  render();
-}).catch(()=>{document.querySelector('#status').textContent='影视资料正在首次同步，请稍后刷新页面。';});
+ if(!tmdbItems.length) document.querySelector('#status').textContent='暂时没有影视资料，请稍后刷新。';
+}).catch(err=>{console.error('Catalog load failed:',err);document.querySelector('#status').textContent='影视资料加载失败，请检查网络后刷新。';});
 </script>
 
 </body></html>
