@@ -46,7 +46,7 @@ nav a{color:#e5e5e5}nav a:hover{color:#fff}
 @media(max-width:480px){#servicePopup{right:12px;bottom:12px}}
 </style></head><body>
 <header><div class="bar"><div class="brand">拾<span>影</span></div><nav><a href="#discover">发现</a><a href="#popular">热门</a><a href="#about">关于</a></nav><input id="search" class="search" placeholder="搜索片名…" aria-label="搜索片名"></div></header>
-<main class="wrap"><section class="hero"><div><div class="eyebrow">SHIYING · CINEMA DISCOVERY</div><h1>让好故事，<br>值得被看见。</h1><p>在这里发现电影、剧集与影像灵感。简洁一点，沉浸一点。</p><div class="actions"><button class="btn" onclick="document.querySelector('#popular').scrollIntoView({behavior:'smooth'})">开始探索</button><button class="btn ghost" onclick="showAbout()">网站说明</button></div></div></section>
+<main class="wrap"><section class="hero"><div><div class="eyebrow">SHIYING · CINEMA DISCOVERY</div><h1>让好故事，<br>值得被看见。</h1><p>在这里发现电影、剧集与影像灵感。简洁一点，沉浸一点。</p><div class="actions"><button class="btn" onclick="document.querySelector('#popular').scrollIntoView({behavior:'smooth'})">开始探索</button><button class="btn ghost" onclick="showAbout()">网站说明</button><button class="btn ghost" id="installBtn" onclick="installApp()">安装到手机</button></div></div></section>
 <section class="section" id="discover"><div class="section-head"><h2>发现好片</h2><span class="hint" id="count">精选内容</span></div><div class="chips" id="filters"><button class="chip active" data-type="all">全部</button><button class="chip" data-type="movie">电影</button><button class="chip" data-type="tv">剧集</button></div><div class="grid" id="items"></div><div class="status" id="status">正在加载内容…</div></section>
 <section class="section" id="popular"><div class="section-head"><h2>免费正版老电影</h2><span class="hint">公版影片 · 点开直接播放</span></div><div class="grid" id="freeFilms"></div><p class="hint">片源来自 Internet Archive 公版收藏，免费合法播放；多为英文原声无中文字幕。</p></section>
 <footer class="footer" id="about">拾影是免费影视资料发现页，不托管或提供未经授权的影视文件。播放请前往版权方或官方平台。<br>影视资料与海报服务计划使用 TMDB API；本产品未获 TMDB 认可或认证。<br>This product uses the TMDB API but is not endorsed or certified by TMDB.</footer></main>
@@ -191,6 +191,14 @@ function playFree(i){
  document.querySelector('#modal').classList.add('show');
 }
 renderFree();
+
+let installPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;});
+async function installApp(){
+ if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;return;}
+ document.querySelector('#detail').innerHTML='<div class="eyebrow">INSTALL</div><h2>安装拾影到手机</h2><p>安卓 Chrome：点右上角 ⋮ 菜单 →「安装应用」或「添加到主屏幕」。</p><p>iPhone Safari：点底部「分享」→「添加到主屏幕」。</p><p class="hint">装好后桌面会出现拾影图标，点开就是全屏 App 样子，不用再输网址。</p>';
+ document.querySelector('#modal').classList.add('show');
+}
 if('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('Service worker:',err)));
 </script>
 
