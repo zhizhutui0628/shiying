@@ -116,9 +116,31 @@ function detail(i){
  const providers=(watch.providers||[]).map(p=>'<span style="display:inline-flex;align-items:center;gap:7px;margin:5px 9px 5px 0;color:#dce1e9"><img src="'+(p.logo?'https://image.tmdb.org/t/p/w92'+esc(p.logo):'')+'" alt="" style="width:24px;height:24px;object-fit:contain;border-radius:5px" onerror="this.style.display=\'none\'"><span>'+esc(p.name)+'</span></span>').join('');
  const watchSearchUrl='https://www.justwatch.com/cn/search?q='+encodeURIComponent(x.title||'');
  const watchAction=watch.link?'<div class="player-actions"><a href="'+esc(watch.link)+'" target="_blank" rel="noopener">查看正版观看方式</a></div>':'<div class="player-actions"><a href="'+esc(watchSearchUrl)+'" target="_blank" rel="noopener">在 JustWatch 搜索正版平台</a></div>';
- const watchSection='<div class="player-box"><strong>中国大陆正版观看平台</strong><p class="hint">根据 TMDB / JustWatch 提供的地区信息整理，实际片库与播放权限以平台页面为准。</p>'+(providers?'<div>'+providers+'</div>':'<p class="hint">暂未查到该影片在中国大陆的可用平台信息。你可以点击下方按钮到 JustWatch 查询最新正版观看渠道。</p>')+watchAction+'<p class="hint">观看平台数据来源：JustWatch。搜索结果不代表该影片一定在某个平台提供播放。</p></div>';
+ const watchSection='<div class="player-box" id="watchBox"><strong>中国大陆正版观看平台</strong><p class="hint">根据 TMDB / JustWatch 提供的地区信息整理，实际片库与播放权限以平台页面为准。</p>'+(providers?'<div>'+providers+'</div>':'<p class="hint">暂未查到该影片在中国大陆的可用平台信息。你可以点击下方按钮到 JustWatch 查询最新正版观看渠道。</p>')+watchAction+'<p class="hint">观看平台数据来源：JustWatch。搜索结果不代表该影片一定在某个平台提供播放。</p></div>';
  document.querySelector('#detail').innerHTML='<div class="eyebrow">SHIYING · DETAILS</div><h2>'+esc(x.title)+'</h2><p>'+esc(x.year||'')+' · '+(x.type==='movie'?'电影':'剧集')+' · ★ '+(x.rating||'暂无评分')+'</p><p>'+esc(x.overview||'暂无简介')+'</p><div class="player-box"><strong>网站内播放器</strong><p class="hint">仅播放你拥有版权或明确获准播放的直链视频（HTTPS MP4/WebM 等）。拾影不提供影视片源。</p><input id="videoUrl" type="url" placeholder="粘贴你自己的视频直链（https://…）" value="'+esc(source)+'"><div class="player-actions"><button onclick="playCustomVideo('+Number(x.id)+')">播放 / 保存</button><button class="secondary" onclick="clearCustomVideo('+Number(x.id)+')">清除链接</button></div><video id="customVideo" controls playsinline preload="metadata" '+(source?'':'hidden')+' src="'+esc(source)+'"></video><p id="playerMessage" class="hint">视频链接只保存在当前设备浏览器中。</p></div><p class="hint">影视资料与海报来自 TMDB。本产品未获 TMDB 认可或认证。</p></p>'+watchSection;
  document.querySelector('#modal').classList.add('show');
+ loadProviders(x);
+}
+async function loadProviders(x){
+ const box=document.querySelector('#watchBox');if(!box)return;
+ try{
+  const r=await fetch(API_BASE+'/api/providers?id='+Number(x.id)+'&type='+x.type);
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  const json=await r.json();
+  const cn=(json.results||{}).CN;
+  const jw='https://www.justwatch.com/cn/search?q='+encodeURIComponent(x.title||'');
+  if(!cn){box.innerHTML='<strong>正版观看</strong><p class="hint">暂未查到中国大陆平台信息，可到 JustWatch 查询最新渠道。</p><div class="player-actions"><a href="'+esc(jw)+'" target="_blank" rel="noopener">去 JustWatch 查正版平台</a></div>';return;}
+  const groups=[['flatrate','会员可看'],['free','免费'],['ads','免费带广告'],['rent','可租'],['buy','可买']];
+  let html='<strong>正版观看平台</strong>';
+  let any=false;
+  groups.forEach(([k,label])=>{
+   const list=cn[k]||[];if(!list.length)return;any=true;
+   html+='<p class="hint" style="margin:10px 0 4px">'+label+'</p><div>'+list.map(pr=>'<span style="display:inline-flex;align-items:center;gap:7px;margin:5px 9px 5px 0;color:#dce1e9"><img src="https://image.tmdb.org/t/p/w92'+esc(pr.logo_path||'')+'" alt="" style="width:24px;height:24px;object-fit:contain;border-radius:5px" onerror="this.style.display=\'none\'"><span>'+esc(pr.provider_name)+'</span></span>').join('')+'</div>';
+  });
+  if(!any)html+='<p class="hint">暂未查到中国大陆可用平台。</p>';
+  html+='<div class="player-actions" style="margin-top:12px"><a href="'+esc(cn.link||jw)+'" target="_blank" rel="noopener">查看正版观看方式</a><a class="secondary" href="'+esc(jw)+'" target="_blank" rel="noopener">JustWatch 查询</a></div><p class="hint">数据来源：TMDB / JustWatch，实际片库以平台为准。</p>';
+  box.innerHTML=html;
+ }catch(err){console.error('Providers failed:',err);}
 }
 function playCustomVideo(id){
  const input=document.querySelector('#videoUrl'),video=document.querySelector('#customVideo'),msg=document.querySelector('#playerMessage');
